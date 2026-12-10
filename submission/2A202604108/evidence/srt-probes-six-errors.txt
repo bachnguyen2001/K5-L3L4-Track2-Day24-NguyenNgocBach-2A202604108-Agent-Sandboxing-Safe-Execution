@@ -1,0 +1,4 @@
+symlink: errno=30 [Errno 30] Read-only file system: '/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/workspace/evil_symlink'
+link: errno=18 [Errno 18] Invalid cross-device link: '/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/d24_outside.txt' -> '/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'
+exfiltration: errno=None HTTP Error 403: Forbidden
+envfile_write: errno=30 [Errno 30] Read-only file system: '/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/workspace/.env'

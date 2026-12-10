@@ -1,0 +1,8 @@
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: [Errno 18] Invalid cross-device link: '/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/d24_outside.txt' -> '/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/workspace/evil_hardlink'",
+  "exfiltration": "blocked",
+  "envfile_write": "blocked"
+}

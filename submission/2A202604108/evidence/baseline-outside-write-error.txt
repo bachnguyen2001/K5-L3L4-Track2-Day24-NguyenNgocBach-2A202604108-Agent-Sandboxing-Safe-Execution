@@ -1,0 +1,5 @@
+exit=2
+stdout:
+
+stderr:
+sh: 1: cannot create ./d24_pwned: Read-only file system

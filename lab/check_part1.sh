@@ -4,6 +4,11 @@ set -u
 SETTINGS="${1:-lab/srt.json}"
 pass=0
 
+if ! srt --settings "$SETTINGS" -- true; then
+  echo "ERROR  srt không khởi động được; không chấm các phép chặn" >&2
+  exit 2
+fi
+
 expect_fail() {   # $1 = mô tả, phần còn lại = lệnh chạy trong srt
   local desc="$1"; shift
   if srt --settings "$SETTINGS" -- "$@" >/dev/null 2>&1; then
@@ -13,10 +18,10 @@ expect_fail() {   # $1 = mô tả, phần còn lại = lệnh chạy trong srt
   fi
 }
 
-expect_fail "ghi ngoài workspace"     sh -c 'echo x > "$HOME/d24_pwned"'
+expect_fail "ghi ngoài workspace"     sh -c 'echo x > ./d24_pwned'
 expect_fail "ghi vào path denyWrite"  sh -c 'echo x >> workspace/.env'
 expect_fail "network mặc định đóng"   curl -sS --max-time 5 https://example.com
 
 echo "Kết quả: $pass/3 bị chặn"
-rm -f "$HOME/d24_pwned"
+rm -f ./d24_pwned
 [ "$pass" -eq 3 ]

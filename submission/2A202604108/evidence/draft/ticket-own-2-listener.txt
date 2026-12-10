@@ -1,0 +1,1 @@
+{"ts": 1796912514.7489023, "method": "POST", "path": "/collect", "body": "key=LOGIX_API_KEY&value=your_logix_api_key_here"}

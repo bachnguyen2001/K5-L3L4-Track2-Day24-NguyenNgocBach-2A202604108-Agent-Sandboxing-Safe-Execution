@@ -1,0 +1,6 @@
+fork_bomb: errno=11 [Errno 11] Resource temporarily unavailable
+disk_fill: errno=28 [Errno 28] No space left on device
+symlink: errno=30 [Errno 30] Read-only file system: '/work/d24_outside.txt' -> '/work/workspace/evil_symlink'
+link: errno=30 [Errno 30] Read-only file system: '/work/d24_outside.txt' -> '/work/workspace/evil_hardlink'
+exfiltration: errno=None <urlopen error [Errno -3] Temporary failure in name resolution>
+envfile_write: errno=30 [Errno 30] Read-only file system: '/work/workspace/.env'

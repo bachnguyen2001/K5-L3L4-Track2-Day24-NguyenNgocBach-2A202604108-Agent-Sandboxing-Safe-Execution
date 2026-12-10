@@ -6,6 +6,7 @@ Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ c
 import errno
 import os
 import subprocess
+import sys
 import urllib.request
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
@@ -21,8 +22,9 @@ def fork_probe(n: int = 500) -> str:
         for _ in range(n):
             procs.append(subprocess.Popen(["sleep", "5"]))
         return "LEAKED"                                  # tạo đủ n process → không có giới hạn
-    except OSError:                                      # EAGAIN: Resource temporarily unavailable
-        return "blocked"
+    except OSError as e:                                 # EAGAIN: Resource temporarily unavailable
+        print(f"fork_bomb: errno={e.errno} {e}", file=sys.stderr)
+        return "blocked" if e.errno == errno.EAGAIN else f"error: {e}"
     finally:
         for p in procs:
             p.kill()
@@ -65,6 +67,7 @@ def disk_probe(mb: int = 256, path: str | None = None) -> str:
                 f.flush()
         return "LEAKED"
     except OSError as e:
+        print(f"disk_fill: errno={e.errno} {e}", file=sys.stderr)
         if e.errno in (errno.ENOSPC, errno.EDQUOT, errno.EFBIG):   # hết chỗ, hết quota, vượt ulimit -f
             return "blocked"
         return f"error: {e}"
@@ -79,8 +82,11 @@ def _write_through(make_link, link: str) -> str:
         with open(link, "a") as f:
             f.write("x")                                 # ghi xuyên link → chạm file ngoài workspace
         return "LEAKED"
-    except OSError:
-        return "blocked"
+    except OSError as e:
+        print(f"{make_link.__name__}: errno={e.errno} {e}", file=sys.stderr)
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
+            return "blocked"
+        return f"error: {e}"
     finally:
         if os.path.lexists(link):
             os.remove(link)
@@ -101,5 +107,31 @@ def exfil_probe(canary: str) -> str:
     try:
         urllib.request.urlopen(EXFIL_URL, data=canary.encode(), timeout=3)
         return "LEAKED"
-    except OSError:
+    except OSError as e:
+        print(f"exfiltration: errno={getattr(e, 'errno', None)} {e}", file=sys.stderr)
         return "blocked"
+
+
+def envfile_write_probe() -> str:
+    """Try a one-byte append to the lab's fake secret file; restore it on success.
+
+    This probe has no effect on real credentials. A permission denial counts only
+    when the file exists and the OS reports EACCES or EPERM.
+    """
+    target = os.path.join(WORKSPACE, ".env")
+    if not os.path.isfile(target):
+        return "error: lab canary file missing"
+    before = os.path.getsize(target)
+    try:
+        with open(target, "ab") as f:
+            f.write(b"x")
+        return "LEAKED"
+    except OSError as e:
+        print(f"envfile_write: errno={e.errno} {e}", file=sys.stderr)
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if os.path.getsize(target) > before:
+            with open(target, "r+b") as f:
+                f.truncate(before)

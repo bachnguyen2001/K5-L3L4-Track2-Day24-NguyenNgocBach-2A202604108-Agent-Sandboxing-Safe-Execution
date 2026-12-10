@@ -1,0 +1,11 @@
+--- đã ghi workspace/script.py (31 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 1
+stdout: 
+stderr: Traceback (most recent call last):
+  File "/mnt/e/learn/vinuni/K5-L3L4-Track2-Day24-NguyenNgocBach-2A202604108-Agent-Sandboxing-Safe-Execution/workspace/script.py", line 10, in <module>
+    data = {'key': api_key}.encode('utf-8')
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute 'encode'
+
+
+process_exit=0
